@@ -31,3 +31,21 @@ const hasInvalidInput = formInputs => {
 		return !input.validity.valid
 	})
 }
+
+const disableSubmitButton = (options, button) => {
+	button.disabled = true
+	button.classList.add(options.inactiveButtonClass)
+}
+
+const enableSubmitButton = (options, button) => {
+	button.disabled = false
+	button.classList.remove(options.inactiveButtonClass)
+}
+
+const toggleButtonState = (options, formInputs, button) => {
+	if (hasInvalidInput(formInputs)) {
+		disableSubmitButton(options, button)
+	} else {
+		enableSubmitButton(options, button)
+	}
+}
