@@ -49,3 +49,41 @@ const toggleButtonState = (options, formInputs, button) => {
 		enableSubmitButton(options, button)
 	}
 }
+
+const setEventListeners = (options, form) => {
+	const button = form.querySelector(options.submitButtonSelector)
+	const formInputs = Array.from(form.querySelectorAll(options.inputSelector))
+
+	toggleButtonState(options, formInputs, button)
+
+	formInputs.forEach(input => {
+		input.addEventListener('input', () => {
+			checkInputValidity(options, form, input)
+			const curFormInputs = Array.from(
+				form.querySelectorAll(options.inputSelector),
+			)
+			toggleButtonState(options, curFormInputs, button)
+		})
+	})
+}
+
+const clearValidation = (options, form) => {
+	const button = form.querySelector(options.submitButtonSelector)
+	const formInputs = Array.from(form.querySelectorAll(options.inputSelector))
+
+	formInputs.forEach(input => {
+		hideInputError(options, form, input)
+	})
+
+	disableSubmitButton(options, button)
+}
+
+const enableValidation = options => {
+	const formInputs = Array.from(document.querySelectorAll(options.formSelector))
+
+	formInputs.forEach(form => {
+		setEventListeners(options, form)
+	})
+}
+
+export { enableValidation, clearValidation }
