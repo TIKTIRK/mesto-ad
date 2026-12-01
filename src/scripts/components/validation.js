@@ -12,3 +12,22 @@ const hideInputError = (options, form, input) => {
 	error.textContent = ''
 }
 
+const checkInputValidity = (options, form, input) => {
+	if (input.validity.patternMismatch) {
+		input.setCustomValidity(input.dataset.errorMessage)
+	} else {
+		input.setCustomValidity('')
+	}
+
+	if (!input.validity.valid) {
+		showInputError(options, form, input, input.validationMessage)
+	} else {
+		hideInputError(options, form, input)
+	}
+}
+
+const hasInvalidInput = formInputs => {
+	return formInputs.some(input => {
+		return !input.validity.valid
+	})
+}
