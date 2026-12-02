@@ -6,7 +6,6 @@
   Из index.js не допускается что то экспортировать
 */
 
-import { initialCards } from './cards.js'
 import { createCardElement, deleteCard, likeCard } from './components/card.js'
 import {
 	openModalWindow,
@@ -14,6 +13,7 @@ import {
 	setCloseModalWindowEventListeners,
 } from './components/modal.js'
 import { enableValidation, clearValidation } from './components/validation.js'
+import { getCardList, getUserInfo, setUserInfo } from './components/api.js'
 
 // DOM узлы
 const placesWrap = document.querySelector('.places__list')
@@ -53,9 +53,18 @@ const handlePreviewPicture = ({ name, link }) => {
 
 const handleProfileFormSubmit = evt => {
 	evt.preventDefault()
-	profileTitle.textContent = profileTitleInput.value
-	profileDescription.textContent = profileDescriptionInput.value
-	closeModalWindow(profileFormModalWindow)
+	setUserInfo({
+		name: profileTitleInput.value,
+		about: profileDescriptionInput.value,
+	})
+		.then(userData => {
+			profileTitle.textContent = userData.name
+			profileDescription.textContent = userData.about
+			closeModalWindow(profileFormModalWindow)
+		})
+		.catch(err => {
+			console.log(err)
+		})
 }
 
 const handleAvatarFromSubmit = evt => {
@@ -104,17 +113,6 @@ openCardFormButton.addEventListener('click', () => {
 	openModalWindow(cardFormModalWindow)
 })
 
-// отображение карточек
-initialCards.forEach(data => {
-	placesWrap.append(
-		createCardElement(data, {
-			onPreviewPicture: handlePreviewPicture,
-			onLikeIcon: likeCard,
-			onDeleteCard: deleteCard,
-		}),
-	)
-})
-
 //настраиваем обработчики закрытия попапов
 const allPopups = document.querySelectorAll('.popup')
 allPopups.forEach(popup => {
@@ -131,6 +129,24 @@ const validationSettings = {
 	errorClass: 'popup__error_visible',
 }
 
-// включение валидации вызовом enableValidation
-// все настройки передаются при вызове
+Promise.all([getCardList(), getUserInfo()])
+	.then(([cards, userData]) => {
+		profileTitle.textContent = userData.name
+		profileDescription.textContent = userData.about
+		profileAvatar.style.backgroundImage = `url(${userData.avatar})`
+
+		cards.forEach(card => {
+			placesWrap.append(
+				createCardElement(card, {
+					onPreviewPicture: handlePreviewPicture,
+					onLikeIcon: likeCard,
+					onDeleteCard: deleteCard,
+				}),
+			)
+		})
+	})
+	.catch(err => {
+		console.log(err)
+	})
+
 enableValidation(validationSettings)
