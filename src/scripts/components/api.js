@@ -1,0 +1,23 @@
+const config = {
+	baseUrl: 'https://mesto.ffapi.ru/v1/apf-cohort-203',
+	headers: {
+		authorization: 'b96588d8-660c-42ae-8d4f-1717e87a7af5',
+		'Content-Type': 'application/json',
+	},
+}
+
+const getResponseData = res => {
+	return res.ok ? res.json() : Promise.reject(`Ошибка: ${res.status}`)
+}
+
+export const getUserInfo = () => {
+	return fetch(`${config.baseUrl}/users/me`, {
+		headers: config.headers,
+	}).then(getResponseData)
+}
+
+export const getCardList = () => {
+	return fetch(`${config.baseUrl}/cards`, {
+		headers: config.headers,
+	}).then(getResponseData)
+}
