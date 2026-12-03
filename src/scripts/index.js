@@ -12,8 +12,14 @@ import {
 	closeModalWindow,
 	setCloseModalWindowEventListeners,
 } from './components/modal.js'
-import { enableValidation, clearValidation } from './components/validation.js'
-import { getCardList, getUserInfo, setUserInfo } from './components/api.js'
+import { enableValidation } from './components/validation.js'
+import {
+	getCardList,
+	getUserInfo,
+	setUserInfo,
+	updateAvatar,
+	addCard,
+} from './components/api.js'
 
 // DOM узлы
 const placesWrap = document.querySelector('.places__list')
@@ -69,8 +75,14 @@ const handleProfileFormSubmit = evt => {
 
 const handleAvatarFromSubmit = evt => {
 	evt.preventDefault()
-	profileAvatar.style.backgroundImage = `url(${avatarInput.value})`
-	closeModalWindow(avatarFormModalWindow)
+	updateAvatar(avatarInput.value)
+		.then(userData => {
+			profileAvatar.style.backgroundImage = `url(${userData.avatar})`
+			closeModalWindow(avatarFormModalWindow)
+		})
+		.catch(err => {
+			console.log('Ошибка обновления аватара пользователя:', err)
+		})
 }
 
 const handleCardFormSubmit = evt => {
