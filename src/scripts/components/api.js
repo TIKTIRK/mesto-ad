@@ -60,3 +60,10 @@ export const deleteCardRequest = cardId => {
 		headers: config.headers,
 	}).then(getResponseData)
 }
+
+export const changeLikeStatus = (cardId, isLiked) => {
+	return fetch(`${config.baseUrl}/cards/likes/${cardId}`, {
+		method: isLiked ? 'DELETE' : 'PUT',
+		headers: config.headers,
+	}).then(getResponseData)
+}

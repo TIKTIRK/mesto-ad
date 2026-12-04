@@ -1,7 +1,21 @@
-export const likeCard = likeButton => {
-	likeButton.classList.toggle('card__like-button_is-active')
+export const likeCard = (
+	likeButton,
+	cardId,
+	likeRequest,
+	isLiked,
+	likeCount,
+) => {
+	likeRequest(cardId, isLiked)
+		.then(updatedCard => {
+			likeButton.classList.toggle('card__like-button_is-active')
+			if (likeCount) {
+				likeCount.textContent = updatedCard.likes.length
+			}
+		})
+		.catch(err => {
+			console.log('Ошибка при лайке:', err)
+		})
 }
-
 export const deleteCard = (cardElement, cardId, deleteRequest) => {
 	deleteRequest(cardId)
 		.then(() => {
@@ -21,10 +35,18 @@ const getTemplate = () => {
 
 export const createCardElement = (
 	data,
-	{ onPreviewPicture, onLikeIcon, onDeleteCard, deleteRequest, curUserId },
+	{
+		onPreviewPicture,
+		onLikeIcon,
+		onDeleteCard,
+		deleteRequest,
+		curUserId,
+		likeRequest,
+	},
 ) => {
 	const cardElement = getTemplate()
 	const likeButton = cardElement.querySelector('.card__like-button')
+	const likeCount = cardElement.querySelector('.card__like-count')
 	const deleteButton = cardElement.querySelector(
 		'.card__control-button_type_delete',
 	)
@@ -38,8 +60,22 @@ export const createCardElement = (
 		deleteButton.remove()
 	}
 
+	if (likeCount) {
+		likeCount.textContent = data.likes.length
+	}
+
+	const userLiked = data.likes.some(like => like._id === curUserId)
+	if (userLiked) {
+		likeButton.classList.add('card__like-button_is-active')
+	}
+
 	if (onLikeIcon) {
-		likeButton.addEventListener('click', () => onLikeIcon(likeButton))
+		likeButton.addEventListener('click', () => {
+			const isLiked = likeButton.classList.contains(
+				'card__like-button_is-active',
+			)
+			onLikeIcon(likeButton, data._id, likeRequest, isLiked, likeCount)
+		})
 	}
 
 	if (onDeleteCard && deleteButton.parentNode) {

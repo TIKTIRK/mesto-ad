@@ -20,6 +20,7 @@ import {
 	updateAvatar,
 	addCard,
 	deleteCardRequest,
+	changeLikeStatus
 } from './components/api.js'
 
 // DOM узлы
@@ -158,6 +159,7 @@ Promise.all([getCardList(), getUserInfo()])
 					onDeleteCard: deleteCard,
 					deleteRequest: deleteCardRequest,
 					curUserId: curUserId,
+					likeRequest: changeLikeStatus,
 				}),
 			)
 		})
