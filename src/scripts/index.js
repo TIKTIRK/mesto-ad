@@ -19,6 +19,7 @@ import {
 	setUserInfo,
 	updateAvatar,
 	addCard,
+	deleteCardRequest,
 } from './components/api.js'
 
 // DOM узлы
@@ -87,21 +88,21 @@ const handleAvatarFromSubmit = evt => {
 
 const handleCardFormSubmit = evt => {
 	evt.preventDefault()
-	placesWrap.prepend(
-		createCardElement(
-			{
-				name: cardNameInput.value,
-				link: cardLinkInput.value,
-			},
-			{
-				onPreviewPicture: handlePreviewPicture,
-				onLikeIcon: likeCard,
-				onDeleteCard: deleteCard,
-			},
-		),
-	)
-
-	closeModalWindow(cardFormModalWindow)
+	addCard(cardNameInput.value, cardLinkInput.value)
+		.then(newCard => {
+			placesWrap.prepend(
+				createCardElement(newCard, {
+					onPreviewPicture: handlePreviewPicture,
+					onLikeIcon: likeCard,
+					onDeleteCard: deleteCard,
+				}),
+			)
+			closeModalWindow(cardFormModalWindow)
+			cardForm.reset()
+		})
+		.catch(err => {
+			console.log('Ошибка при добавлении карточки:', err)
+		})
 }
 
 // EventListeners
@@ -140,9 +141,11 @@ const validationSettings = {
 	inputErrorClass: 'popup__input_type_error',
 	errorClass: 'popup__error_visible',
 }
+let curUserId = null
 
 Promise.all([getCardList(), getUserInfo()])
 	.then(([cards, userData]) => {
+		curUserId = userData._id
 		profileTitle.textContent = userData.name
 		profileDescription.textContent = userData.about
 		profileAvatar.style.backgroundImage = `url(${userData.avatar})`
@@ -153,6 +156,8 @@ Promise.all([getCardList(), getUserInfo()])
 					onPreviewPicture: handlePreviewPicture,
 					onLikeIcon: likeCard,
 					onDeleteCard: deleteCard,
+					deleteRequest: deleteCardRequest,
+					curUserId: curUserId,
 				}),
 			)
 		})

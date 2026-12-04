@@ -42,3 +42,21 @@ export const updateAvatar = avatar => {
 		}),
 	}).then(getResponseData)
 }
+
+export const addCard = (name, link) => {
+	return fetch(`${config.baseUrl}/cards`, {
+		method: 'POST',
+		headers: config.headers,
+		body: JSON.stringify({
+			name: name,
+			link: link,
+		}),
+	}).then(getResponseData)
+}
+
+export const deleteCardRequest = cardId => {
+	return fetch(`${config.baseUrl}/cards/${cardId}`, {
+		method: 'DELETE',
+		headers: config.headers,
+	}).then(getResponseData)
+}
