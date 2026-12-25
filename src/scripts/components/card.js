@@ -16,13 +16,23 @@ export const likeCard = (
 			console.log('Ошибка при лайке:', err)
 		})
 }
-export const deleteCard = (cardElement, cardId, deleteRequest) => {
+export const deleteCard = (
+	cardElement,
+	cardId,
+	deleteRequest,
+	deleteButton,
+) => {
+	const standardText = deleteButton.textContent
+	deleteButton.textContent = 'Удаление...'
 	deleteRequest(cardId)
 		.then(() => {
 			cardElement.remove()
 		})
 		.catch(err => {
 			console.log('Ошибка при удалении карточки:', err)
+		})
+		.finally(() => {
+			deleteButton.textContent = standardText
 		})
 }
 
@@ -80,7 +90,7 @@ export const createCardElement = (
 
 	if (onDeleteCard && deleteButton.parentNode) {
 		deleteButton.addEventListener('click', () =>
-			onDeleteCard(cardElement, data._id, deleteRequest),
+			onDeleteCard(cardElement, data._id, deleteRequest, deleteButton),
 		)
 	}
 

@@ -20,7 +20,7 @@ import {
 	updateAvatar,
 	addCard,
 	deleteCardRequest,
-	changeLikeStatus
+	changeLikeStatus,
 } from './components/api.js'
 
 // DOM узлы
@@ -52,6 +52,12 @@ const avatarFormModalWindow = document.querySelector('.popup_type_edit-avatar')
 const avatarForm = avatarFormModalWindow.querySelector('.popup__form')
 const avatarInput = avatarForm.querySelector('.popup__input')
 
+const headerLogo = document.querySelector('.header__logo')
+const statsModal = document.querySelector('.popup_type_info')
+const statsModalTitle = statsModal.querySelector('.popup__title')
+const statsModalInfoList = statsModal.querySelector('.popup__info')
+const statsModalUserList = statsModal.querySelector('.popup__list')
+
 const handlePreviewPicture = ({ name, link }) => {
 	imageElement.src = link
 	imageElement.alt = name
@@ -61,6 +67,10 @@ const handlePreviewPicture = ({ name, link }) => {
 
 const handleProfileFormSubmit = evt => {
 	evt.preventDefault()
+	const submitButton = profileForm.querySelector('.popup__button')
+	const standardText = submitButton.textContent
+
+	setButtonWaitText(submitButton, 'Сохранение...')
 	setUserInfo({
 		name: profileTitleInput.value,
 		about: profileDescriptionInput.value,
@@ -73,10 +83,17 @@ const handleProfileFormSubmit = evt => {
 		.catch(err => {
 			console.log(err)
 		})
+		.finally(() => {
+			setButtonWaitText(submitButton, standardText, false)
+		})
 }
 
 const handleAvatarFromSubmit = evt => {
 	evt.preventDefault()
+	const submitButton = avatarForm.querySelector('.popup__button')
+	const standardText = submitButton.textContent
+
+	setButtonWaitText(submitButton, 'Сохранение...')
 	updateAvatar(avatarInput.value)
 		.then(userData => {
 			profileAvatar.style.backgroundImage = `url(${userData.avatar})`
@@ -85,10 +102,17 @@ const handleAvatarFromSubmit = evt => {
 		.catch(err => {
 			console.log('Ошибка обновления аватара пользователя:', err)
 		})
+		.finally(() => {
+			setButtonWaitText(submitButton, standardText, false)
+		})
 }
 
 const handleCardFormSubmit = evt => {
 	evt.preventDefault()
+	const submitButton = cardForm.querySelector('.popup__button')
+	const standardText = submitButton.textContent
+
+	setButtonWaitText(submitButton, 'Создание...')
 	addCard(cardNameInput.value, cardLinkInput.value)
 		.then(newCard => {
 			placesWrap.prepend(
@@ -96,6 +120,9 @@ const handleCardFormSubmit = evt => {
 					onPreviewPicture: handlePreviewPicture,
 					onLikeIcon: likeCard,
 					onDeleteCard: deleteCard,
+					deleteRequest: deleteCardRequest,
+					curUserId: curUserId,
+					likeRequest: changeLikeStatus,
 				}),
 			)
 			closeModalWindow(cardFormModalWindow)
@@ -104,12 +131,95 @@ const handleCardFormSubmit = evt => {
 		.catch(err => {
 			console.log('Ошибка при добавлении карточки:', err)
 		})
+		.finally(() => {
+			setButtonWaitText(submitButton, standardText, false)
+		})
+}
+
+const setButtonWaitText = (buttonElement, text, isDisabled = true) => {
+	buttonElement.textContent = text
+	buttonElement.disabled = isDisabled
+}
+
+const formatDate = date =>
+	date.toLocaleDateString('ru-RU', {
+		year: 'numeric',
+		month: 'long',
+		day: 'numeric',
+	})
+
+const createInfoString = (term, description) => {
+	const template = document.getElementById('popup-info-definition-template')
+	const element = template.content.cloneNode(true)
+	element.querySelector('.popup__info-term').textContent = term
+	element.querySelector('.popup__info-description').textContent = description
+	return element
+}
+
+const createUserBadge = userName => {
+	const template = document.getElementById('popup-info-user-preview-template')
+	const element = template.content.cloneNode(true)
+	element.querySelector('.popup__list-item').textContent = userName
+	return element
+}
+
+const handleLogoClick = () => {
+	getCardList()
+		.then(cards => {
+			statsModalInfoList.innerHTML = ''
+			statsModalUserList.innerHTML = ''
+
+			const uniqueUsers = []
+			const userCardCount = {}
+			cards.forEach(card => {
+				if (!uniqueUsers.some(user => user._id === card.owner._id)) {
+					uniqueUsers.push(card.owner)
+				}
+				const id = card.owner._id
+				userCardCount[id] = (userCardCount[id] || 0) + 1
+			})
+
+			const maxCards = Math.max(0, ...Object.values(userCardCount))
+
+			statsModalTitle.textContent = 'Статистика пользователей'
+
+			statsModalInfoList.append(
+				createInfoString('Всего карточек:', cards.length),
+			)
+			statsModalInfoList.append(
+				createInfoString(
+					'Первая создана:',
+					formatDate(new Date(cards[cards.length - 1].createdAt)),
+				),
+			)
+			statsModalInfoList.append(
+				createInfoString(
+					'Последняя создана:',
+					formatDate(new Date(cards[0].createdAt)),
+				),
+			)
+			statsModalInfoList.append(
+				createInfoString('Всего пользователей:', uniqueUsers.length),
+			)
+			statsModalInfoList.append(
+				createInfoString('Максимум карточек от одного:', maxCards),
+			)
+			uniqueUsers.forEach(user => {
+				statsModalUserList.append(createUserBadge(user.name))
+			})
+
+			openModalWindow(statsModalWindow)
+		})
+		.catch(err => {
+			console.log('Ошибка при получении статистики:', err)
+		})
 }
 
 // EventListeners
 profileForm.addEventListener('submit', handleProfileFormSubmit)
 cardForm.addEventListener('submit', handleCardFormSubmit)
 avatarForm.addEventListener('submit', handleAvatarFromSubmit)
+headerLogo.addEventListener('click', handleLogoClick)
 
 openProfileFormButton.addEventListener('click', () => {
 	profileTitleInput.value = profileTitle.textContent
